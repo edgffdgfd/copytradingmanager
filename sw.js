@@ -1,5 +1,5 @@
 // Simple service worker: app shell offline cache (database calls kabhi cache nahi hote)
-const C='ctm-v1';
+const C='ctm-v2';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.json']))));
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
