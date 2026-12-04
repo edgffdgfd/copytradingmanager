@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Copy Trading</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#4F46E5"><link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0B1220"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <style>
 :root{--bg:#EEF2F9;--ink:#1B2437;--mu:#6B7488;--ln:#E1E7F2;--br:#4F46E5;--br2:#7C6CF5;--pos:#0E9F6E;--neg:#E0443E;--sh:0 1px 2px rgba(30,41,90,.06),0 8px 22px rgba(30,41,90,.09);--sh2:0 2px 4px rgba(30,41,90,.08),0 14px 30px rgba(30,41,90,.14)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Manrope',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 header{background:var(--br);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}header b{font-size:17px;font-weight:600}
 nav{background:#fff;border-bottom:1px solid var(--ln);display:flex;gap:4px;padding:0 12px;overflow-x:auto}
 nav button{padding:12px 14px;color:var(--mu);font-weight:500;border-bottom:3px solid transparent;white-space:nowrap}nav button.on{color:var(--br);border-color:var(--br)}
@@ -51,6 +51,28 @@ tr.go:hover{background:#F1F3FF}
 .exp{border-left:4px solid var(--br2)}
 .row2{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
 #lb{position:fixed;inset:0;background:rgba(15,20,40,.85);display:none;align-items:center;justify-content:center;z-index:50}#lb img{max-width:94vw;max-height:92vh;border-radius:12px;box-shadow:0 20px 60px #000}
+
+/* ===== NEW THEME ===== */
+:root{--bg:#F2F5FB;--ink:#0F1A2E;--mu:#64708A;--ln:#E3E9F4;--br:#2F5BFF;--br2:#5B82FF;--pos:#0E9F6E;--neg:#E0443E;--sh:0 1px 2px rgba(15,26,46,.05),0 8px 24px rgba(15,26,46,.08);--sh2:0 2px 4px rgba(15,26,46,.08),0 14px 30px rgba(15,26,46,.13)}
+body{background:var(--bg);font-size:16px}
+header{background:linear-gradient(120deg,#0B1220,#16264A);box-shadow:0 4px 18px rgba(11,18,32,.35);padding:10px 18px;gap:10px}
+header>b,.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:-.2px}
+nav{top:50px;background:#fff;padding:8px 12px;gap:6px;box-shadow:0 2px 12px rgba(15,26,46,.06)}
+nav button{border:0;border-radius:999px;padding:9px 15px;font-weight:600;color:var(--mu);background:#F2F5FB}
+nav button.on{background:var(--br);color:#fff;box-shadow:0 4px 12px rgba(47,91,255,.35);border-radius:999px}
+nav button[data-k=dash]::before{content:'📊 '}nav button[data-k=bank]::before{content:'🏦 '}nav button[data-k=exp]::before{content:'🧾 '}nav button[data-k=jr]::before{content:'📒 '}nav button[data-k=tr]::before{content:'📈 '}nav button[data-k=risk]::before{content:'🛡️ '}nav button[data-k=setup]::before{content:'🎯 '}nav button[data-k=mg]::before{content:'⚙️ '}nav button[data-k=acx]::before{content:'🔑 '}nav button[data-k=rep]::before{content:'📄 '}
+.btn{background:linear-gradient(180deg,var(--br2),var(--br));box-shadow:0 4px 12px rgba(47,91,255,.35),inset 0 1px 0 rgba(255,255,255,.25);font-weight:700;border-radius:12px}
+.btn.o{background:#fff;color:var(--br);box-shadow:var(--sh)}
+.card,.kp div{background:#fff;border:1px solid var(--ln);border-radius:16px;box-shadow:var(--sh)}
+.kp b{font-size:24px;font-weight:800}.kp small{font-weight:600}
+h1{font-weight:800;letter-spacing:-.4px}h2{font-weight:700}
+input:focus,select:focus,textarea:focus{outline:2px solid #B9C8FF;border-color:var(--br)}
+tr.go:hover{background:#EEF2FF}.bar i{background:linear-gradient(90deg,var(--br2),var(--br))}
+.tag{background:#E8EEFF;color:var(--br)}
+.chip{display:inline-block;padding:7px 14px;margin:0 6px 8px 0;border-radius:999px;background:#F2F5FB;font-weight:700;font-size:14px;color:var(--mu)}.chip.on{background:var(--br);color:#fff}
+.trv{border-radius:16px;padding:18px;color:#fff;margin-bottom:14px}.trv.up{background:linear-gradient(135deg,#0E9F6E,#14C58A)}.trv.dn{background:linear-gradient(135deg,#D93A35,#F0605A)}.trv.fl{background:linear-gradient(135deg,#64708A,#8591AA)}
+.trv h2{margin:0;font-size:26px;font-weight:800}.trv p{margin:6px 0 0;opacity:.95}
+.lg i{display:inline-block;width:18px;height:4px;border-radius:2px;margin:0 6px 2px 12px}
 @media print{header,nav,.np{display:none}}
 </style></head>
 <body><div id="app"></div><div id="lb" onclick="this.style.display='none'"><img id="lbi"></div>
@@ -80,13 +102,13 @@ const kp=s=>`<div class="kp"><div><small>Invested</small><b>${fmt(s.inv)}</b></d
 function bars(p){const d=p.slice(0,30).reverse();if(!d.length)return'<p class="mu">No daily profit or loss recorded yet.</p>';const mx=Math.max(...d.map(r=>Math.abs(r.amount)),1),w=300/d.length;
  return`<svg viewBox="0 0 300 100" preserveAspectRatio="none" class="ch">${d.map((r,i)=>{const h=Math.abs(r.amount)/mx*46;return`<rect x="${i*w+1}" y="${r.amount>=0?50-h:50}" width="${w-2}" height="${Math.max(h,1)}" fill="${r.amount>=0?'#0E7A52':'#C0392B'}"><title>${r.pdate}: ${fmt(r.amount)}</title></rect>`}).join('')}<line x1="0" x2="300" y1="50" y2="50" stroke="#C9D3D1" vector-effect="non-scaling-stroke"/></svg><p class="mu" style="margin:6px 0 0">Last ${d.length} days</p>`}
 
-function loginView(){$('#app').innerHTML=`<div style="max-width:360px;margin:12vh auto;padding:0 16px"><h1>Copy Trading</h1><p class="mu">Sign in to view your investments.</p><div class="card"><label>Email<input id="em" type="email"></label><label>Password<input id="pw" type="password"></label><button class="btn" style="width:100%" onclick="login()">Sign in</button><p id="msg" class="neg"></p></div></div>`}
+function loginView(){$('#app').innerHTML=`<div style="max-width:360px;margin:12vh auto;padding:0 16px"><div class="brand" style="margin-bottom:6px"><svg width="44" height="44" viewBox="0 0 512 512" style="border-radius:8px;flex:none"><rect width="512" height="512" fill="#111C36"/><rect x="106" y="306" width="100" height="100" rx="22" fill="#465678"/><rect x="206" y="206" width="100" height="100" rx="22" fill="#4F7CFF"/><rect x="306" y="106" width="100" height="100" rx="22" fill="#22D3A0"/></svg><h1 style="margin:0">Copy Trading</h1></div><p class="mu">Sign in to view your investments.</p><div class="card"><label>Email<input id="em" type="email"></label><label>Password<input id="pw" type="password"></label><button class="btn" style="width:100%" onclick="login()">Sign in</button><p id="msg" class="neg"></p></div></div>`}
 async function login(){const{error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});error?$('#msg').textContent=error.message:start()}
 async function start(){const{data:{session}}=await sb.auth.getSession();if(!session)return loginView();
  const{data:p}=await sb.from('profiles').select('role').eq('id',session.user.id).single();me={id:session.user.id,admin:p?.role==='admin'};
- const T=me.admin?[['dash','Overview'],['bank','Banks'],['exp','Expenses'],['jr','Journal'],['risk','Risk'],['setup','Setups'],['mg','Manage'],['acx','Access'],['rep','Statement']]:[['dash','Overview'],['rep','Statement']];
- $('#app').innerHTML=`<header><b>Copy Trading</b><span style="display:flex;align-items:center;gap:12px"><span style="color:#C9D3D1;font-size:13px">${me.admin?"Admin":"Investor"} · ${esc(session.user.email)}</span><button onclick="sb.auth.signOut().then(start)">Sign out</button></span></header><nav>${T.map(([k,l])=>`<button data-k="${k}" onclick="go('${k}')">${l}</button>`).join('')}</nav><main id="main"></main>`;go('dash')}
-async function go(k,a){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===(k==='ac'?'dash':k)));$('#main').innerHTML='<p class="mu">Loading…</p>';await pages[k](a);scrollTo(0,0)}
+ const T=me.admin?[['dash','Overview'],['bank','Banks'],['exp','Expenses'],['jr','Journal'],['tr','Trend'],['risk','Risk'],['setup','Setups'],['mg','Manage'],['acx','Access'],['rep','Statement']]:[['dash','Overview'],['rep','Statement']];
+ $('#app').innerHTML=`<header><b><svg width="30" height="30" viewBox="0 0 512 512" style="border-radius:8px;flex:none"><rect width="512" height="512" fill="#111C36"/><rect x="106" y="306" width="100" height="100" rx="22" fill="#465678"/><rect x="206" y="206" width="100" height="100" rx="22" fill="#4F7CFF"/><rect x="306" y="106" width="100" height="100" rx="22" fill="#22D3A0"/></svg>Copy Trading</b><span style="display:flex;align-items:center;gap:12px"><span style="color:#C9D3D1;font-size:13px">${me.admin?"Admin":"Investor"} · ${esc(session.user.email)}</span><button onclick="sb.auth.signOut().then(start)">Sign out</button></span></header><nav>${T.map(([k,l])=>`<button data-k="${k}" onclick="go('${k}')">${l}</button>`).join('')}</nav><main id="main"></main>`;go('dash')}
+async function go(k,a){clearInterval(window.TRT);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===(k==='ac'?'dash':k)));$('#main').innerHTML='<p class="mu">Loading…</p>';await pages[k](a);scrollTo(0,0)}
 
 pages.dash=async()=>{await load();const A=D.acc;
  if(!A.length)return $('#main').innerHTML=`<div class="card">${me.admin?'No accounts yet. Add one under Manage.':'No accounts have been shared with you yet. Please contact your administrator.'}</div>`;
@@ -325,6 +347,29 @@ async function addCash(kind){const a=Number($('#rc_a').value);if(!a||a<=0)return
 async function delRisk(t,id){if(!confirm('Delete this entry? Balance and stats will recalculate.'))return;const{error}=await sb.from(t).delete().eq('id',id);error?alert(error.message):go('risk')}
 async function saveRS(first){const g={start_capital:Number($('#rs_c').value),base_pct:Number($('#rs_b').value),high_pct:Number($('#rs_h').value)};if(!(g.start_capital>=0)||!(g.base_pct>0)||!(g.high_pct>=0))return alert('Check the numbers');
  const{data:ex}=await sb.from('risk_settings').select('id').limit(1),r=ex&&ex[0]?await sb.from('risk_settings').update(g).eq('id',ex[0].id):await sb.from('risk_settings').insert(g);r.error?alert(r.error.message):go('risk')}
+
+
+// ===== TREND: EMA 50 / 100 cross =====
+const TR={sym:'BTC',tf:'5m',a:50,b:100},TRC=['BTC','ETH','SOL','BNB','XRP','DOGE','PAXG'],TFM={'1m':1,'5m':5,'15m':15,'1h':60};
+async function trFetch(sym,tf){const s=sym.toUpperCase().replace(/USDT$/,'')+'USDT',by={'1m':'1','5m':'5','15m':'15','1h':'60'}[tf];
+ const bin=h=>()=>fetch(`https://${h}/api/v3/klines?symbol=${s}&interval=${tf}&limit=1000`).then(r=>r.ok?r.json():Promise.reject()).then(d=>d.map(k=>({t:k[0],c:+k[4]})));
+ const T=[bin('api.binance.com'),bin('data-api.binance.vision'),()=>fetch(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${s}&interval=${by}&limit=1000`).then(r=>r.json()).then(j=>j.result.list.map(k=>({t:+k[0],c:+k[4]})).reverse())];
+ for(const f of T){try{const d=await f();if(d&&d.length>TR.b+5)return d}catch(e){}}return null}
+function ema(c,n){const k=2/(n+1),o=[];let e=0;for(let i=0;i<c.length;i++){if(i<n-1){o.push(null);continue}e=i===n-1?c.slice(0,n).reduce((s,x)=>s+x,0)/n:c[i]*k+e*(1-k);o.push(e)}return o}
+function ago(m){return m<60?Math.round(m)+' min':m<1440?(m/60).toFixed(1)+' hours':(m/1440).toFixed(1)+' days'}
+function trChart(d,A,B,cr){const W=Math.min(150,d.length),o=d.length-W,c=d.slice(o).map(x=>x.c),a=A.slice(o),b=B.slice(o),all=[...c,...a,...b].filter(x=>x!=null),mn=Math.min(...all),mx=Math.max(...all),X=i=>i/(W-1)*600,Y=v=>10+(1-(v-mn)/(mx-mn||1))*200,P=l=>l.map((v,i)=>v==null?'':X(i)+','+Y(v)).filter(Boolean).join(' ');
+ return`<svg viewBox="0 0 600 220" style="width:100%;height:auto"><polyline points="${P(c)}" fill="none" stroke="#94A3B8" stroke-width="1.6"/><polyline points="${P(a)}" fill="none" stroke="#F59E0B" stroke-width="2.4"/><polyline points="${P(b)}" fill="none" stroke="#7C3AED" stroke-width="2.4"/>${cr&&cr.i>=o?`<circle cx="${X(cr.i-o)}" cy="${Y(a[cr.i-o])}" r="7" fill="${cr.up?'#0E9F6E':'#E0443E'}" stroke="#fff" stroke-width="2"/>`:''}</svg><p class="mu lg" style="margin:4px 0 0"><i style="background:#94A3B8"></i>Price<i style="background:#F59E0B"></i>EMA ${TR.a}<i style="background:#7C3AED"></i>EMA ${TR.b}<span style="margin-left:12px">● last cross</span></p>`}
+async function trRun(){if(!$('#tr_out'))return;const d=await trFetch(TR.sym,TR.tf);if(!$('#tr_out'))return;
+ if(!d)return $('#tr_out').innerHTML=`<p class="neg">Could not load prices for ${esc(TR.sym)}. Check the coin name (example: BTC) and your internet, then tap Refresh.</p>`;
+ const c=d.map(x=>x.c),A=ema(c,TR.a),B=ema(c,TR.b),n=c.length-1,px=c[n],gap=(A[n]-B[n])/px*100;let cr=null;
+ for(let i=n;i>0;i--){if(B[i-1]==null)break;const p=A[i-1]-B[i-1],q=A[i]-B[i];if((p<=0&&q>0)||(p>=0&&q<0)){cr={i,up:q>0};break}}
+ let v;if(Math.abs(gap)<0.03)v=['SIDEWAYS','fl',`EMA ${TR.a} and EMA ${TR.b} are almost equal. No clear trend. Better to wait.`];
+ else if(gap>0)v=px>=A[n]?['UPTREND','up',`EMA ${TR.a} is above EMA ${TR.b} and price is above both. Buyers are in control.`]:['UPTREND – PULLBACK','up',`EMA ${TR.a} is above EMA ${TR.b}, but price dipped below EMA ${TR.a}. Wait for price to turn up again.`];
+ else v=px<=A[n]?['DOWNTREND','dn',`EMA ${TR.a} is below EMA ${TR.b} and price is below both. Sellers are in control.`]:['DOWNTREND – BOUNCE','dn',`EMA ${TR.a} is below EMA ${TR.b}, but price bounced above EMA ${TR.a}. Wait for price to turn down again.`];
+ const mins=TFM[TR.tf],cx=cr?`${cr.up?'Bullish cross (EMA '+TR.a+' went above '+TR.b+')':'Bearish cross (EMA '+TR.a+' went below '+TR.b+')'}<br><span class="mu">${ago((n-cr.i)*mins)} ago · ${new Date(d[cr.i].t).toLocaleString()} · price ${fmt(c[cr.i])}</span>`:'<span class="mu">No cross in the loaded candles.</span>';
+ $('#tr_out').innerHTML=`<div class="trv ${v[1]}"><small>${esc(TR.sym)} · ${TR.tf} chart</small><h2>${v[0]}</h2><p>${v[2]}</p></div><div class="kp"><div><small>Price</small><b>${fmt(px)}</b></div><div><small>EMA ${TR.a}</small><b>${fmt(A[n])}</b></div><div><small>EMA ${TR.b}</small><b>${fmt(B[n])}</b></div><div><small>Gap</small><b class="${gap>=0?'pos':'neg'}">${gap>0?'+':''}${gap.toFixed(3)}%</b></div></div><p><b>Last cross:</b> ${cx}</p>${trChart(d,A,B,cr)}<p class="mu" style="margin:6px 0 0">Updates every 30 seconds. The last candle is still forming. This is a helper, not a signal to buy or sell.</p>`}
+function trSet(k,v){TR[k]=k==='sym'?String(v).trim().toUpperCase():(k==='tf'?v:Number(v)||TR[k]);go('tr')}
+pages.tr=async()=>{$('#main').innerHTML=`<h1>Trend check</h1><p class="mu">Is the trend up or down? Uses the EMA ${TR.a} / ${TR.b} cross.</p><div class="card">${TRC.map(x=>`<button class="chip ${x===TR.sym?'on':''}" onclick="trSet('sym','${x}')">${x==='PAXG'?'Gold (PAXG)':x}</button>`).join('')}<div class="fg"><label>Other coin<input id="tr_c" placeholder="Example: LINK" onkeydown="if(event.key==='Enter')trSet('sym',this.value)"></label><label>Chart time<select onchange="trSet('tf',this.value)">${Object.keys(TFM).map(x=>`<option ${x===TR.tf?'selected':''}>${x}</option>`).join('')}</select></label><label>Fast EMA<input type="number" value="${TR.a}" onchange="trSet('a',this.value)"></label><label>Slow EMA<input type="number" value="${TR.b}" onchange="trSet('b',this.value)"></label></div><button class="btn" onclick="trSet('sym',$('#tr_c').value||TR.sym)">Show</button><button class="btn o" onclick="trRun()">Refresh</button></div><div id="tr_out" class="card"><p class="mu">Loading prices…</p></div>`;await trRun();window.TRT=setInterval(trRun,30000)};
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 start();
