@@ -60,7 +60,7 @@ header>b,.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-wei
 nav{top:50px;background:#fff;padding:8px 12px;gap:6px;box-shadow:0 2px 12px rgba(15,26,46,.06)}
 nav button{border:0;border-radius:999px;padding:9px 15px;font-weight:600;color:var(--mu);background:#F2F5FB}
 nav button.on{background:var(--br);color:#fff;box-shadow:0 4px 12px rgba(47,91,255,.35);border-radius:999px}
-nav button[data-k=dash]::before{content:'📊 '}nav button[data-k=bank]::before{content:'🏦 '}nav button[data-k=exp]::before{content:'🧾 '}nav button[data-k=jr]::before{content:'📒 '}nav button[data-k=tr]::before{content:'📈 '}nav button[data-k=risk]::before{content:'🛡️ '}nav button[data-k=setup]::before{content:'🎯 '}nav button[data-k=mg]::before{content:'⚙️ '}nav button[data-k=acx]::before{content:'🔑 '}nav button[data-k=rep]::before{content:'📄 '}
+nav button[data-k=dash]::before{content:'📊 '}nav button[data-k=bank]::before{content:'🏦 '}nav button[data-k=exp]::before{content:'🧾 '}nav button[data-k=jr]::before{content:'📒 '}nav button[data-k=tr]::before{content:'📈 '}nav button[data-k=strat]::before{content:'🎯 '}nav button[data-k=mg]::before{content:'⚙️ '}nav button[data-k=acx]::before{content:'🔑 '}nav button[data-k=rep]::before{content:'📄 '}
 .btn{background:linear-gradient(180deg,var(--br2),var(--br));box-shadow:0 4px 12px rgba(47,91,255,.35),inset 0 1px 0 rgba(255,255,255,.25);font-weight:700;border-radius:12px}
 .btn.o{background:#fff;color:var(--br);box-shadow:var(--sh)}
 .card,.kp div{background:#fff;border:1px solid var(--ln);border-radius:16px;box-shadow:var(--sh)}
@@ -92,8 +92,8 @@ const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec
 async function q(t,sel='*',f=x=>x){const{data,error}=await f(sb.from(t).select(sel));if(error)alert(error.message);return data||[]}
 async function load(){const[i,a,t,p]=await Promise.all([q('investors','id,name,code'),q('accounts'),q('transactions','*',x=>x.order('tx_date',{ascending:false})),q('daily_profit','*',x=>x.order('pdate',{ascending:false}))]);
  const accU=[...new Map(a.map(r=>[r.id,r])).values()];
- const [bk,bt,ex,sp,jt,ss]=await Promise.all([qs('bank_accounts'),qs('bank_txns','*',x=>x.order('tx_date',{ascending:false})),qs('expenses','*',x=>x.order('exp_date',{ascending:false})),qs('setups','*',x=>x.order('name')),qs('journal_trades','*',x=>x.order('trade_date',{ascending:false})),qs('trade_shots')]);
- D={inv:i,nm:Object.fromEntries(i.map(r=>[r.id,r.name])),acc:accU,tx:t,pl:p,bk,bt,ex,sp,jt,ss}}
+ const [bk,bt,ex,sp,jt,ss,stg]=await Promise.all([qs('bank_accounts'),qs('bank_txns','*',x=>x.order('tx_date',{ascending:false})),qs('expenses','*',x=>x.order('exp_date',{ascending:false})),qs('setups','*',x=>x.order('name')),qs('journal_trades','*',x=>x.order('trade_date',{ascending:false})),qs('trade_shots'),qs('strategies','*',x=>x.order('created_at',{ascending:false}))]);
+ D={inv:i,nm:Object.fromEntries(i.map(r=>[r.id,r.name])),acc:accU,tx:t,pl:p,bk,bt,ex,sp,jt,ss,stg}}
 async function qs(t,sel='*',f=x=>x){const{data,error}=await f(sb.from(t).select(sel));if(error){console.warn(t,error.message);return[]}return data||[]}
 function st(a){const t=D.tx.filter(x=>x.account_id===a.id),p=D.pl.filter(x=>x.account_id===a.id),f=k=>sum(t.filter(x=>x.type===k),x=>x.amount),inv=f('deposit'),wd=f('withdrawal'),po=f('profit_payout'),paidOut=wd+po;
  return{t,p,inv,wd,po,paidOut,pr:sum(p,x=>x.amount),bal:Number(a.current_balance||0),left:inv-paidOut,ret:inv>0?paidOut/inv*100:0}}
@@ -106,7 +106,7 @@ function loginView(){$('#app').innerHTML=`<div style="max-width:360px;margin:12v
 async function login(){const{error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});error?$('#msg').textContent=error.message:start()}
 async function start(){const{data:{session}}=await sb.auth.getSession();if(!session)return loginView();
  const{data:p}=await sb.from('profiles').select('role').eq('id',session.user.id).single();me={id:session.user.id,admin:p?.role==='admin'};
- const T=me.admin?[['dash','Overview'],['bank','Banks'],['exp','Expenses'],['jr','Journal'],['tr','Trend'],['risk','Risk'],['setup','Setups'],['mg','Manage'],['acx','Access'],['rep','Statement']]:[['dash','Overview'],['rep','Statement']];
+ const T=me.admin?[['dash','Overview'],['bank','Banks'],['exp','Expenses'],['jr','Journal'],['tr','Trend'],['strat','Strategies'],['mg','Manage'],['acx','Access'],['rep','Statement']]:[['dash','Overview'],['rep','Statement']];
  $('#app').innerHTML=`<header><b><svg width="30" height="30" viewBox="0 0 512 512" style="border-radius:8px;flex:none"><rect width="512" height="512" fill="#111C36"/><rect x="106" y="306" width="100" height="100" rx="22" fill="#465678"/><rect x="206" y="206" width="100" height="100" rx="22" fill="#4F7CFF"/><rect x="306" y="106" width="100" height="100" rx="22" fill="#22D3A0"/></svg>Copy Trading</b><span style="display:flex;align-items:center;gap:12px"><span style="color:#C9D3D1;font-size:13px">${me.admin?"Admin":"Investor"} · ${esc(session.user.email)}</span><button onclick="sb.auth.signOut().then(start)">Sign out</button></span></header><nav>${T.map(([k,l])=>`<button data-k="${k}" onclick="go('${k}')">${l}</button>`).join('')}</nav><main id="main"></main>`;go('dash')}
 async function go(k,a){clearInterval(window.TRT);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===(k==='ac'?'dash':k)));$('#main').innerHTML='<p class="mu">Loading…</p>';await pages[k](a);scrollTo(0,0)}
 
@@ -224,16 +224,17 @@ function shCheckRisk(){const s=Number($('#sh_s').value),r=Number($('#sh_r').valu
 function shResult(){const s=Number($('#sh_s').value),e=Number($('#sh_e').value),el=$('#sh_res'),r=Number($('#sh_r').value);if(!el)return;if($('#sh_e').value===''||$('#sh_s').value===''){el.innerHTML='';return}const x=e-s;el.innerHTML=`Result: ${sg(+x.toFixed(2))}${r>0?` · <b>${(x/r>=0?'+':'')+(x/r).toFixed(2)}R</b>`:''}`}
 async function shAdd(){const f=k=>$('#'+k).value,N=k=>f(k)===''?null:Number(f(k)),s=N('sh_s'),e=N('sh_e'),r=N('sh_r');
  if(!f('sh_d'))return alert('Enter date');if(s===null||e===null)return alert('Enter start balance and end balance');if(!r||r<=0)return alert('Enter risk amount');
- const{error}=await sb.from('sheet_trades').insert({trade_date:f('sh_d'),trade_time:f('sh_t')||null,coin:f('sh_coin').trim().toUpperCase()||'BTC',direction:f('sh_dir')||null,entry_basis:f('sh_eb')||null,renko_tf:f('sh_rtf')||null,renko_ema:f('sh_rema')||null,candle_tf:f('sh_ctf')||null,candle_ema:f('sh_cema')||null,htf_direction:f('sh_htf')||null,with_htf:f('sh_with')||null,checklist:f('sh_ck')||null,start_balance:s,end_balance:e,risk_amount:r,reason:f('sh_why')||null});
+ const{error}=await sb.from('sheet_trades').insert({strategy_id:f('sh_stg')||null,rr_plan:f('sh_rr')||null,ema50_5m:f('sh_e50_5')||null,ema100_5m:f('sh_e100_5')||null,ema50_15m:f('sh_e50_15')||null,ema100_15m:f('sh_e100_15')||null,ema50_30m:f('sh_e50_30')||null,ema100_30m:f('sh_e100_30')||null,trade_date:f('sh_d'),trade_time:f('sh_t')||null,coin:f('sh_coin').trim().toUpperCase()||'BTC',direction:f('sh_dir')||null,entry_basis:f('sh_eb')||null,renko_tf:f('sh_rtf')||null,renko_ema:f('sh_rema')||null,candle_tf:f('sh_ctf')||null,candle_ema:f('sh_cema')||null,htf_direction:f('sh_htf')||null,with_htf:f('sh_with')||null,checklist:f('sh_ck')||null,start_balance:s,end_balance:e,risk_amount:r,reason:f('sh_why')||null});
  error?alert(error.message):go('jr')}
 async function shEdit(id){const{T}=await shLoad(),t=T.find(x=>x.id===id),P=(m,v)=>prompt(m,v??''),g={};
- const f=[['trade_date','Date (YYYY-MM-DD)'],['trade_time','Time (HH:MM)'],['coin','Coin'],['direction','Direction (Long/Short)'],['entry_basis','Entry basis (Renko/Candle/Both)'],['renko_tf','Renko time frame'],['renko_ema','Renko EMA rejection'],['candle_tf','Candle time frame'],['candle_ema','Candle EMA rejection'],['htf_direction','Higher TF direction (Bullish/Bearish/Sideways)'],['with_htf','With / Against higher TF'],['checklist','Checklist complete (Yes/No)'],['start_balance','Start balance'],['end_balance','End balance'],['risk_amount','Risk ($)'],['reason','Reason / emotion']];
+ const f=[['trade_date','Date (YYYY-MM-DD)'],['trade_time','Time (HH:MM)'],['coin','Coin'],['direction','Direction (Long/Short)'],['entry_basis','Entry basis (Renko/Candle/Both)'],['renko_tf','Renko time frame'],['renko_ema','Renko EMA rejection'],['candle_tf','Candle time frame'],['candle_ema','Candle EMA rejection'],['htf_direction','Higher TF direction (Bullish/Bearish/Sideways)'],['with_htf','With / Against higher TF'],['rr_plan','Risk:Reward plan (1:1 / 1:1.5 / 1:2 / 1:3 / Other)'],['ema50_5m','50 EMA on 5 min (Bullish/Bearish)'],['ema100_5m','100 EMA on 5 min (Bullish/Bearish)'],['ema50_15m','50 EMA on 15 min (Bullish/Bearish)'],['ema100_15m','100 EMA on 15 min (Bullish/Bearish)'],['ema50_30m','50 EMA on 30 min (Bullish/Bearish)'],['ema100_30m','100 EMA on 30 min (Bullish/Bearish)'],['checklist','Checklist complete (Yes/No)'],['start_balance','Start balance'],['end_balance','End balance'],['risk_amount','Risk ($)'],['reason','Reason / emotion']];
  for(const[k,l]of f){const v=P(l,t[k]);if(v===null)return;g[k]=['start_balance','end_balance','risk_amount'].includes(k)?(v===''?null:Number(v)):(v===''?null:v)}
+ const SGL=await qs('strategies','*',x=>x.order('name'));if(SGL.length){const cur=SGL.find(x=>x.id===t.strategy_id),s=prompt('Strategy name (blank = none). Available: '+SGL.map(x=>x.name).join(' | '),cur?cur.name:'');if(s===null)return;if(s.trim()===''){g.strategy_id=null}else{const m=SGL.find(x=>x.name.toLowerCase()===s.trim().toLowerCase());if(!m)return alert('Strategy not found. Type the name exactly as in the Strategies tab.');g.strategy_id=m.id}}
  const{error}=await sb.from('sheet_trades').update(g).eq('id',id);error?alert(error.message):go('jr')}
 async function shDel(t,id){if(!confirm('Delete this entry? Totals will recalculate.'))return;const{error}=await sb.from(t).delete().eq('id',id);error?alert(error.message):go('jr')}
 async function shCash(kind){const a=Number($('#sc_a').value);if(!a||a<=0)return alert('Enter amount');const{error}=await sb.from('sheet_cash').insert({kind,amount:a,tx_date:$('#sc_d').value,note:$('#sc_n').value||null});error?alert(error.message):go('jr')}
 
-pages.jr=async()=>{const{T,C}=await shLoad(),S=shStats(T),DY=shDays(T),day=today(),
+pages.jr=async()=>{const{T,C}=await shLoad(),SG=await qs('strategies','*',x=>x.order('name')),sgN=Object.fromEntries(SG.map(s=>[s.id,s.name])),S=shStats(T),DY=shDays(T),day=today(),
  start=T.length?Number(T[0].start_balance):0,bal=T.length?Number(T[T.length-1].end_balance):0,
  wd=sum(C.filter(c=>c.kind==='Withdrawal'),x=>x.amount),dep=sum(C.filter(c=>c.kind==='Deposit'),x=>x.amount),nwd=C.filter(c=>c.kind==='Withdrawal').length,
  lastWd=C.filter(c=>c.kind==='Withdrawal').map(c=>c.tx_date).sort().pop()||'–',
@@ -241,12 +242,14 @@ pages.jr=async()=>{const{T,C}=await shLoad(),S=shStats(T),DY=shDays(T),day=today
  $('#main').innerHTML=`<h1>Trading journal</h1><p class="mu">Fill the balances and risk. Result, R, win/loss, day totals and all tables calculate themselves.</p>
  <div class="kp"><div><small>Current balance</small><b>${fmt(bal||start)}</b></div><div><small>Today's start</small><b>${td?fmt(td.st):fmt(bal)}</b></div><div><small>Today's profit / loss</small>${sg(td?td.p:0)}</div><div><small>Total profit / loss</small>${sg(S.tot)}</div><div><small>Withdrawn so far</small><b>${fmt(wd)}</b><small>${nwd} time${nwd==1?'':'s'} · last ${lastWd}</small></div></div>
  <h2>Add trade</h2><div class="card np">
-  <div class="fg"><label>Date<input id="sh_d" type="date" value="${day}"></label><label>Time<input id="sh_t" type="time"></label><label>Coin<input id="sh_coin" value="BTC"></label>
+  <div class="fg"><label>Strategy<select id="sh_stg"><option value="">— Select strategy —</option>${SG.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label><label>Date<input id="sh_d" type="date" value="${day}"></label><label>Time<input id="sh_t" type="time"></label><label>Coin<input id="sh_coin" value="BTC"></label>
   <label>Direction<select id="sh_dir"><option value="">—</option><option>Long</option><option>Short</option></select></label>
   <label>Entry basis<select id="sh_eb"><option value="">—</option><option>Renko</option><option>Candle</option><option>Both</option></select></label>
   <label>Higher TF direction<select id="sh_htf"><option value="">—</option><option>Bullish</option><option>Bearish</option><option>Sideways</option></select></label>
   <label>With / Against higher TF<select id="sh_with"><option value="">—</option><option>With</option><option>Against</option></select></label>
-  <label>Checklist complete<select id="sh_ck"><option value="">—</option><option>Yes</option><option>No</option></select></label></div>
+  <label>Checklist complete<select id="sh_ck"><option value="">—</option><option>Yes</option><option>No</option></select></label><label>Risk : Reward plan<select id="sh_rr"><option value="">—</option><option>1:1</option><option>1:1.5</option><option>1:2</option><option>1:3</option><option>Other</option></select></label></div>
+  <h2 style="margin-top:6px">50 &amp; 100 EMA direction</h2>
+  <div class="fg"><label>5 min — 50 EMA<select id="sh_e50_5"><option value="">—</option><option>Bullish</option><option>Bearish</option></select></label><label>5 min — 100 EMA<select id="sh_e100_5"><option value="">—</option><option>Bullish</option><option>Bearish</option></select></label><label>15 min — 50 EMA<select id="sh_e50_15"><option value="">—</option><option>Bullish</option><option>Bearish</option></select></label><label>15 min — 100 EMA<select id="sh_e100_15"><option value="">—</option><option>Bullish</option><option>Bearish</option></select></label><label>30 min — 50 EMA<select id="sh_e50_30"><option value="">—</option><option>Bullish</option><option>Bearish</option></select></label><label>30 min — 100 EMA<select id="sh_e100_30"><option value="">—</option><option>Bullish</option><option>Bearish</option></select></label></div>
   <h2 style="margin-top:6px">Renko &amp; candle</h2>
   <div class="fg"><label>Renko time frame<select id="sh_rtf"><option value="">—</option>${shOpts(SH.renko)}</select></label><label>Renko EMA rejection<select id="sh_rema"><option value="">—</option>${shOpts(SH.ema)}</select></label>
   <label>Candle time frame<select id="sh_ctf"><option value="">—</option>${shOpts(SH.candle)}</select></label><label>Candle EMA rejection<select id="sh_cema"><option value="">—</option>${shOpts(SH.ema)}</select></label></div>
@@ -258,7 +261,16 @@ pages.jr=async()=>{const{T,C}=await shLoad(),S=shStats(T),DY=shDays(T),day=today
  <h2>Track record</h2><div class="kp"><div><small>Trades</small><b>${S.n}</b></div><div><small>Win rate</small><b>${S.wr.toFixed(1)}%</b></div><div><small>Average R</small>${sg(+S.avgR.toFixed(2))}</div><div><small>Avg win</small><b class="pos">${fmt(S.aw)}</b></div><div><small>Avg loss</small><b class="neg">${fmt(S.al)}</b></div><div><small>Actual risk : reward</small><b>1 : ${S.rr.toFixed(2)}</b></div><div><small>Breakeven win rate</small><b>${S.be.toFixed(1)}%</b><small>win rate must stay above</small></div><div><small>Expectancy / trade</small>${sg(+S.exp.toFixed(2))}</div></div>
  <div class="card">${shCurve(T,C)}</div>
  <h2>Daily summary</h2><div class="card ov"><table><tr><th>Date</th><th>Day</th><th class="n">Trades</th><th class="n">W / L</th><th class="n">Day start</th><th class="n">Day profit / loss</th><th class="n">Day end</th></tr>${DY.map(r=>`<tr><td>${r.d}</td><td class="mu">${shDay(r.d)}</td><td class="n">${r.n}</td><td class="n">${r.w} / ${r.l}</td><td class="n">${fmt(r.st)}</td><td class="n">${sg(r.p)}</td><td class="n"><b>${fmt(r.end)}</b></td></tr>`).join('')||'<tr><td class="mu" colspan="7">No days yet.</td></tr>'}</table></div>
+ <h2>Win rate by Risk : Reward</h2><div class="kp">${['1:1','1:1.5','1:2','1:3','Other'].map(k=>{const L=T.filter(x=>x.rr_plan===k),q=shStats(L);return q.n?`<div><small>${k} trades</small><b>${q.wr.toFixed(1)}%</b><small>${q.w} won of ${q.n} · ${q.tot>=0?'+':''}${fmt(q.tot)}</small></div>`:''}).join('')||'<div><small>No RR plan saved yet</small><b>–</b></div>'}</div>
  <h2>What works best?</h2>
+ ${SG.length?shTable('Strategy',[...SG.map(s=>{const L=T.filter(x=>x.strategy_id===s.id),q=shStats(L);return{label:s.name,n:q.n,w:q.w,wr:q.wr,tot:q.tot}}),(()=>{const L=T.filter(x=>!x.strategy_id||!sgN[x.strategy_id]),q=shStats(L);return{label:'No strategy',n:q.n,w:q.w,wr:q.wr,tot:q.tot}})()]):''}
+ ${shTable('50 EMA on 5 min',shGroup(T,'ema50_5m',['Bullish','Bearish'],v=>'5m 50 EMA '+v))}
+ ${shTable('100 EMA on 5 min',shGroup(T,'ema100_5m',['Bullish','Bearish'],v=>'5m 100 EMA '+v))}
+ ${shTable('50 EMA on 15 min',shGroup(T,'ema50_15m',['Bullish','Bearish'],v=>'15m 50 EMA '+v))}
+ ${shTable('100 EMA on 15 min',shGroup(T,'ema100_15m',['Bullish','Bearish'],v=>'15m 100 EMA '+v))}
+ ${shTable('50 EMA on 30 min',shGroup(T,'ema50_30m',['Bullish','Bearish'],v=>'30m 50 EMA '+v))}
+ ${shTable('100 EMA on 30 min',shGroup(T,'ema100_30m',['Bullish','Bearish'],v=>'30m 100 EMA '+v))}
+ ${shTable('Risk : Reward plan',shGroup(T,'rr_plan',['1:1','1:1.5','1:2','1:3','Other'],v=>'RR '+v))}
  ${shTable('Checklist',[...shGroup(T,'checklist',['Yes','No'],v=>'Checklist complete: '+v)])}
  ${shTable('Entry basis',shGroup(T,'entry_basis',['Renko','Candle','Both']))}
  ${shTable('Higher time frame',shGroup(T,'with_htf',['With','Against'],v=>v+' higher TF'))}
@@ -267,7 +279,8 @@ pages.jr=async()=>{const{T,C}=await shLoad(),S=shStats(T),DY=shDays(T),day=today
  ${shTable('Candle time frame',shGroup(T,'candle_tf',SH.candle,v=>'Candle '+v))}
  ${shTable('EMA rejected on candle',shGroup(T,'candle_ema',SH.ema,v=>'Candle: '+v))}
  ${shTable('Day of the week',['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map(d=>{const L=T.filter(t=>shDay(t.trade_date)===d),s=shStats(L);return{label:d,n:s.n,w:s.w,wr:s.wr,tot:s.tot}}))}
- <h2>All trades</h2>${[...T].reverse().map(t=>`<div class="card exp"><div class="row2"><div><b>${esc(t.coin||'BTC')}</b> <span class="tag ${t.direction==='Long'?'buy':t.direction==='Short'?'sell':''}">${esc(t.direction||'–')}</span> <span class="tag ${shWL(t)}">${shWL(t)==='win'?'Win':shWL(t)==='loss'?'Loss':'Break-even'}</span> <span class="tag ${shWL(t)}">${(shR(t)>=0?'+':'')+shR(t).toFixed(2)}R</span>${t.checklist?` <span class="tag ${t.checklist==='Yes'?'win':'loss'}">Checklist ${t.checklist}</span>`:''}<br><span class="mu">${t.trade_date}${t.trade_time?' '+esc(t.trade_time):''} · ${shDay(t.trade_date)}${t.entry_basis?' · '+esc(t.entry_basis):''}${t.with_htf?' · '+esc(t.with_htf)+' higher TF':''}</span></div><div style="text-align:right">${sg(shRes(t))}<br><span class="mu">${fmt(t.start_balance)} → ${fmt(t.end_balance)}</span></div></div>
+ <h2>All trades</h2>${[...T].reverse().map(t=>`<div class="card exp"><div class="row2"><div><b>${esc(t.coin||'BTC')}</b> ${t.rr_plan?`<span class="tag">RR ${esc(t.rr_plan)}</span> `:''}${t.strategy_id&&sgN[t.strategy_id]?`<span class="tag">🎯 ${esc(sgN[t.strategy_id])}</span> `:''}<span class="tag ${t.direction==='Long'?'buy':t.direction==='Short'?'sell':''}">${esc(t.direction||'–')}</span> <span class="tag ${shWL(t)}">${shWL(t)==='win'?'Win':shWL(t)==='loss'?'Loss':'Break-even'}</span> <span class="tag ${shWL(t)}">${(shR(t)>=0?'+':'')+shR(t).toFixed(2)}R</span>${t.checklist?` <span class="tag ${t.checklist==='Yes'?'win':'loss'}">Checklist ${t.checklist}</span>`:''}<br><span class="mu">${t.trade_date}${t.trade_time?' '+esc(t.trade_time):''} · ${shDay(t.trade_date)}${t.entry_basis?' · '+esc(t.entry_basis):''}${t.with_htf?' · '+esc(t.with_htf)+' higher TF':''}</span></div><div style="text-align:right">${sg(shRes(t))}<br><span class="mu">${fmt(t.start_balance)} → ${fmt(t.end_balance)}</span></div></div>
+  ${[5,15,30].some(m=>t['ema50_'+m+'m']||t['ema100_'+m+'m'])?`<div style="margin-top:8px"><span class="mu">EMA:</span> ${[5,15,30].flatMap(m=>[50,100].map(e=>[m+'m '+e,t['ema'+e+'_'+m+'m']])).filter(x=>x[1]).map(x=>`<span class="tag ${x[1]==='Bullish'?'buy':'sell'}">${x[0]} ${x[1]}</span>`).join(' ')}</div>`:''}
   <div class="mu" style="margin-top:8px">${t.renko_tf?'Renko '+esc(t.renko_tf)+(t.renko_ema?' · '+esc(t.renko_ema):''):''}${t.candle_tf?' · Candle '+esc(t.candle_tf)+(t.candle_ema?' · '+esc(t.candle_ema):''):''} · Risk ${fmt(t.risk_amount)} (${Number(t.start_balance)>0?(t.risk_amount/t.start_balance*100).toFixed(2):'0'}%)</div>
   ${t.reason?`<p style="margin:6px 0 2px" class="mu">${esc(t.reason)}</p>`:''}
   <div class="np"><button class="mu" onclick="shEdit('${t.id}')">Edit</button> <button class="neg" onclick="shDel('sheet_trades','${t.id}')">Delete</button></div></div>`).join('')||'<div class="card mu">No trades yet.</div>'}
@@ -348,6 +361,41 @@ async function delRisk(t,id){if(!confirm('Delete this entry? Balance and stats w
 async function saveRS(first){const g={start_capital:Number($('#rs_c').value),base_pct:Number($('#rs_b').value),high_pct:Number($('#rs_h').value)};if(!(g.start_capital>=0)||!(g.base_pct>0)||!(g.high_pct>=0))return alert('Check the numbers');
  const{data:ex}=await sb.from('risk_settings').select('id').limit(1),r=ex&&ex[0]?await sb.from('risk_settings').update(g).eq('id',ex[0].id):await sb.from('risk_settings').insert(g);r.error?alert(r.error.message):go('risk')}
 
+
+
+// ================= NEW: STRATEGIES (with videos stored in Supabase) =================
+async function stgUrls(S){const m={};const ps=S.map(s=>s.video_path).filter(Boolean);if(ps.length){const{data}=await sb.storage.from('strategy-videos').createSignedUrls(ps,86400);(data||[]).forEach(d=>m[d.path]=d.signedUrl)}return m}
+pages.strat=async a=>{const S=await qs('strategies','*',x=>x.order('created_at',{ascending:false})),T=await qs('sheet_trades','*'),urls=await stgUrls(S),ed=a&&a.edit;
+ $('#main').innerHTML=`<h1>Strategies</h1><p class="mu">Your strategies, rules and videos. Every strategy here appears in the Journal when you place a trade.</p>
+ ${S.map(s=>{const L=T.filter(x=>x.strategy_id===s.id),q=shStats(L);return`<div class="card exp"><div class="row2"><div><b style="font-size:18px">🎯 ${esc(s.name)}</b><br><span class="mu">${q.n} trade${q.n==1?'':'s'}${q.n?` · win rate ${q.wr.toFixed(1)}% · ${q.tot>=0?'+':''}${fmt(q.tot)}`:''}</span></div></div>
+ ${s.description?`<p style="white-space:pre-wrap;margin:10px 0">${esc(s.description)}</p>`:''}
+ ${s.video_path&&urls[s.video_path]?`<video controls playsinline preload="metadata" src="${urls[s.video_path]}" style="width:100%;max-height:420px;border-radius:12px;background:#000;margin:6px 0"></video>`:''}
+ ${s.video_url?`<p style="margin:6px 0"><a href="${esc(s.video_url)}" target="_blank" rel="noopener" style="color:var(--br);font-weight:700">▶ Open video link</a></p>`:''}
+ <div class="np"><button class="mu" onclick="editStg('${s.id}')">Edit</button> <button class="mu" onclick="stgVideo('${s.id}')">${s.video_path?'Replace video':'+ Upload video'}</button> <button class="mu" onclick="stgLink('${s.id}')">${s.video_url?'Change link':'+ Video link'}</button> <button class="neg" onclick="delStg('${s.id}')">Delete</button></div></div>`}).join('')||'<div class="card mu">No strategy yet. Add your first one below.</div>'}
+ <h2>Add strategy</h2><div class="card np"><div class="fg"><label>Strategy name<input id="stg_n" placeholder="e.g. Renko + EMA rejection"></label></div>
+ <label>Rules / description<textarea id="stg_d" placeholder="Entry rules, stop loss, target, checklist..."></textarea></label>
+ <label>Video (upload from phone or computer)<input id="stg_v" type="file" accept="video/*"></label>
+ <label>Or video link (YouTube etc., optional)<input id="stg_l" placeholder="https://..."></label>
+ <p class="mu" id="stg_msg"></p><button class="btn" id="stg_btn" onclick="addStg()">Save strategy</button></div>`};
+async function stgUpload(file,msg){const ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4',p=`${crypto.randomUUID()}.${ext}`;
+ if(msg)msg.textContent='Uploading video… please wait, do not close this page.';
+ const{error}=await sb.storage.from('strategy-videos').upload(p,file,{contentType:file.type||'video/mp4',upsert:false});
+ if(error){if(msg)msg.textContent='';alert('Video upload failed: '+error.message);return null}return p}
+async function addStg(){const n=$('#stg_n').value.trim();if(!n)return alert('Enter strategy name');const btn=$('#stg_btn'),msg=$('#stg_msg');btn.disabled=true;
+ let vp=null;const f=$('#stg_v').files[0];if(f){vp=await stgUpload(f,msg);if(!vp){btn.disabled=false;return}}
+ const{error}=await sb.from('strategies').insert({name:n,description:$('#stg_d').value||null,video_path:vp,video_url:$('#stg_l').value.trim()||null});
+ btn.disabled=false;error?alert(error.message):go('strat')}
+async function editStg(id){const s=(await qs('strategies')).find(x=>x.id===id),n=prompt('Strategy name',s.name);if(n===null||!n.trim())return;const d=prompt('Rules / description',s.description||'');if(d===null)return;
+ const{error}=await sb.from('strategies').update({name:n.trim(),description:d||null}).eq('id',id);error?alert(error.message):go('strat')}
+function stgVideo(id){const i=document.createElement('input');i.type='file';i.accept='video/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;const s=(await qs('strategies')).find(x=>x.id===id),m=document.createElement('p');m.className='mu';$('#main').prepend(m);
+  const vp=await stgUpload(f,m);if(!vp){m.remove();return}
+  const{error}=await sb.from('strategies').update({video_path:vp}).eq('id',id);if(error)return alert(error.message);
+  if(s&&s.video_path)await sb.storage.from('strategy-videos').remove([s.video_path]);go('strat')};i.click()}
+async function stgLink(id){const s=(await qs('strategies')).find(x=>x.id===id),u=prompt('Video link (leave blank to remove)',s.video_url||'');if(u===null)return;
+ const{error}=await sb.from('strategies').update({video_url:u.trim()||null}).eq('id',id);error?alert(error.message):go('strat')}
+async function delStg(id){if(!confirm('Delete this strategy and its video? Trades keep their data but lose this strategy tag.'))return;const s=(await qs('strategies')).find(x=>x.id===id);
+ if(s&&s.video_path)await sb.storage.from('strategy-videos').remove([s.video_path]);
+ const{error}=await sb.from('strategies').delete().eq('id',id);error?alert(error.message):go('strat')}
 
 // ===== TREND: EMA 50 / 100 cross =====
 const TR={sym:'BTC',tf:'5m',a:50,b:100},TRC=['BTC','ETH','SOL','BNB','XRP','DOGE','PAXG'],TFM={'1m':1,'5m':5,'15m':15,'1h':60};
