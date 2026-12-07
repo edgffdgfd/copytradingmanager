@@ -413,26 +413,42 @@ async function delStg(id){if(!confirm('Delete this strategy and its video? Trade
  const{error}=await sb.from('strategies').delete().eq('id',id);error?alert(error.message):go('strat')}
 
 // ===== TREND: EMA 50 / 100 cross =====
-const TR={sym:'BTC',tf:'5m',a:50,b:100},TRC=['BTC','ETH','SOL','BNB','XRP','DOGE','PAXG'],TFM={'1m':1,'5m':5,'15m':15,'1h':60};
-async function trFetch(sym,tf){const s=sym.toUpperCase().replace(/USDT$/,'')+'USDT',by={'1m':'1','5m':'5','15m':'15','1h':'60'}[tf];
- const bin=h=>()=>fetch(`https://${h}/api/v3/klines?symbol=${s}&interval=${tf}&limit=1000`).then(r=>r.ok?r.json():Promise.reject()).then(d=>d.map(k=>({t:k[0],c:+k[4]})));
- const T=[bin('api.binance.com'),bin('data-api.binance.vision'),()=>fetch(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${s}&interval=${by}&limit=1000`).then(r=>r.json()).then(j=>j.result.list.map(k=>({t:+k[0],c:+k[4]})).reverse())];
- for(const f of T){try{const d=await f();if(d&&d.length>TR.b+5)return d}catch(e){}}return null}
+const TRG=[
+ ['My pairs',[['USDJPY','USD/JPY'],['EURUSD','EUR/USD'],['XAUUSD','XAU/USD (Gold)'],['BTC','Bitcoin'],['JP225','JP 225'],['GBPUSD','GBP/USD'],['USDCHF','USD/CHF'],['AUDUSD','AUD/USD'],['USOIL','US Oil']]],
+ ['Major pairs',[['USDCAD','USD/CAD'],['NZDUSD','NZD/USD']]],
+ ['Euro crosses',[['EURGBP','EUR/GBP'],['EURJPY','EUR/JPY'],['EURCHF','EUR/CHF'],['EURAUD','EUR/AUD'],['EURCAD','EUR/CAD'],['EURNZD','EUR/NZD']]],
+ ['Pound crosses',[['GBPJPY','GBP/JPY'],['GBPCHF','GBP/CHF'],['GBPAUD','GBP/AUD'],['GBPCAD','GBP/CAD'],['GBPNZD','GBP/NZD']]],
+ ['Aussie, Kiwi, CAD, CHF crosses',[['AUDJPY','AUD/JPY'],['AUDCHF','AUD/CHF'],['AUDCAD','AUD/CAD'],['AUDNZD','AUD/NZD'],['NZDJPY','NZD/JPY'],['NZDCHF','NZD/CHF'],['NZDCAD','NZD/CAD'],['CADJPY','CAD/JPY'],['CADCHF','CAD/CHF'],['CHFJPY','CHF/JPY']]],
+ ['Other',[['XAGUSD','XAG/USD (Silver)'],['ETH','Ethereum'],['SOL','Solana'],['XRP','XRP'],['BNB','BNB'],['DOGE','Dogecoin']]]
+];
+const TRC=TRG.flatMap(g=>g[1].map(x=>x[0])),TRN=Object.fromEntries(TRG.flatMap(g=>g[1])),
+ TRY={BTC:'BTC-USD',ETH:'ETH-USD',SOL:'SOL-USD',XRP:'XRP-USD',BNB:'BNB-USD',DOGE:'DOGE-USD',XAUUSD:'GC=F',XAGUSD:'SI=F',USOIL:'CL=F',JP225:'^N225'},
+ trYs=s=>TRY[s]||(/^[A-Z]{6}$/.test(s)?s+'=X':s.replace(/USDT$/,'')+'-USD'),
+ TR={sym:'USDJPY',tf:'5m',a:50,b:100},TFM={'1m':1,'5m':5,'15m':15,'1h':60};
+async function trFetch(sym,tf){
+ const ys=trYs(sym),iv={'1m':'1m','5m':'5m','15m':'15m','1h':'60m'}[tf],rg={'1m':'7d','5m':'30d','15m':'30d','1h':'60d'}[tf];
+ const path=`/v8/finance/chart/${encodeURIComponent(ys)}?interval=${iv}&range=${rg}&includePrePost=false`;
+ const hosts=['https://query1.finance.yahoo.com','https://query2.finance.yahoo.com'];
+ const urls=[...hosts.map(h=>h+path),...hosts.map(h=>'https://corsproxy.io/?url='+encodeURIComponent(h+path))];
+ for(const u of urls){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json(),R=j.chart&&j.chart.result&&j.chart.result[0];if(!R||!R.timestamp)continue;
+  const cl=R.indicators.quote[0].close,d=[];R.timestamp.forEach((t,i)=>{if(cl[i]!=null)d.push({t:t*1000,c:+cl[i]})});
+  if(d.length>TR.b+5)return d}catch(e){}}
+ return null}
 function ema(c,n){const k=2/(n+1),o=[];let e=0;for(let i=0;i<c.length;i++){if(i<n-1){o.push(null);continue}e=i===n-1?c.slice(0,n).reduce((s,x)=>s+x,0)/n:c[i]*k+e*(1-k);o.push(e)}return o}
 function ago(m){return m<60?Math.round(m)+' min':m<1440?(m/60).toFixed(1)+' hours':(m/1440).toFixed(1)+' days'}
 function trChart(d,A,B,cr){const W=Math.min(150,d.length),o=d.length-W,c=d.slice(o).map(x=>x.c),a=A.slice(o),b=B.slice(o),all=[...c,...a,...b].filter(x=>x!=null),mn=Math.min(...all),mx=Math.max(...all),X=i=>i/(W-1)*600,Y=v=>10+(1-(v-mn)/(mx-mn||1))*200,P=l=>l.map((v,i)=>v==null?'':X(i)+','+Y(v)).filter(Boolean).join(' ');
  return`<svg viewBox="0 0 600 220" style="width:100%;height:auto"><polyline points="${P(c)}" fill="none" stroke="#94A3B8" stroke-width="1.6"/><polyline points="${P(a)}" fill="none" stroke="#F59E0B" stroke-width="2.4"/><polyline points="${P(b)}" fill="none" stroke="#7C3AED" stroke-width="2.4"/>${cr&&cr.i>=o?`<circle cx="${X(cr.i-o)}" cy="${Y(a[cr.i-o])}" r="7" fill="${cr.up?'#0E9F6E':'#E0443E'}" stroke="#fff" stroke-width="2"/>`:''}</svg><p class="mu lg" style="margin:4px 0 0"><i style="background:#94A3B8"></i>Price<i style="background:#F59E0B"></i>EMA ${TR.a}<i style="background:#7C3AED"></i>EMA ${TR.b}<span style="margin-left:12px">● last cross</span></p>`}
 async function trRun(){if(!$('#tr_out'))return;const d=await trFetch(TR.sym,TR.tf);if(!$('#tr_out'))return;
- if(!d)return $('#tr_out').innerHTML=`<p class="neg">Could not load prices for ${esc(TR.sym)}. Check the coin name (example: BTC) and your internet, then tap Refresh.</p>`;
+ if(!d)return $('#tr_out').innerHTML=`<p class="neg">Could not load prices for ${esc(TRN[TR.sym]||TR.sym)}. Check the name (example: EURUSD) and your internet, then tap Refresh. Forex markets are closed on weekends.</p>`;
  const c=d.map(x=>x.c),A=ema(c,TR.a),B=ema(c,TR.b),n=c.length-1,px=c[n],gap=(A[n]-B[n])/px*100;let cr=null;
  for(let i=n;i>0;i--){if(B[i-1]==null)break;const p=A[i-1]-B[i-1],q=A[i]-B[i];if((p<=0&&q>0)||(p>=0&&q<0)){cr={i,up:q>0};break}}
  let v;if(Math.abs(gap)<0.03)v=['SIDEWAYS','fl',`EMA ${TR.a} and EMA ${TR.b} are almost equal. No clear trend. Better to wait.`];
  else if(gap>0)v=px>=A[n]?['UPTREND','up',`EMA ${TR.a} is above EMA ${TR.b} and price is above both. Buyers are in control.`]:['UPTREND – PULLBACK','up',`EMA ${TR.a} is above EMA ${TR.b}, but price dipped below EMA ${TR.a}. Wait for price to turn up again.`];
  else v=px<=A[n]?['DOWNTREND','dn',`EMA ${TR.a} is below EMA ${TR.b} and price is below both. Sellers are in control.`]:['DOWNTREND – BOUNCE','dn',`EMA ${TR.a} is below EMA ${TR.b}, but price bounced above EMA ${TR.a}. Wait for price to turn down again.`];
  const mins=TFM[TR.tf],cx=cr?`${cr.up?'Bullish cross (EMA '+TR.a+' went above '+TR.b+')':'Bearish cross (EMA '+TR.a+' went below '+TR.b+')'}<br><span class="mu">${ago((n-cr.i)*mins)} ago · ${new Date(d[cr.i].t).toLocaleString()} · price ${fmt(c[cr.i])}</span>`:'<span class="mu">No cross in the loaded candles.</span>';
- $('#tr_out').innerHTML=`<div class="trv ${v[1]}"><small>${esc(TR.sym)} · ${TR.tf} chart</small><h2>${v[0]}</h2><p>${v[2]}</p></div><div class="kp"><div><small>Price</small><b>${fmt(px)}</b></div><div><small>EMA ${TR.a}</small><b>${fmt(A[n])}</b></div><div><small>EMA ${TR.b}</small><b>${fmt(B[n])}</b></div><div><small>Gap</small><b class="${gap>=0?'pos':'neg'}">${gap>0?'+':''}${gap.toFixed(3)}%</b></div></div><p><b>Last cross:</b> ${cx}</p>${trChart(d,A,B,cr)}<p class="mu" style="margin:6px 0 0">Updates every 30 seconds. The last candle is still forming. This is a helper, not a signal to buy or sell.</p>`}
+ $('#tr_out').innerHTML=`<div class="trv ${v[1]}"><small>${esc(TRN[TR.sym]||TR.sym)} · ${TR.tf} chart</small><h2>${v[0]}</h2><p>${v[2]}</p></div><div class="kp"><div><small>Price</small><b>${fmt(px)}</b></div><div><small>EMA ${TR.a}</small><b>${fmt(A[n])}</b></div><div><small>EMA ${TR.b}</small><b>${fmt(B[n])}</b></div><div><small>Gap</small><b class="${gap>=0?'pos':'neg'}">${gap>0?'+':''}${gap.toFixed(3)}%</b></div></div><p><b>Last cross:</b> ${cx}</p>${trChart(d,A,B,cr)}<p class="mu" style="margin:6px 0 0">Updates every 30 seconds. Forex and gold prices come from Yahoo Finance and can be a few minutes delayed. The last candle is still forming. This is a helper, not a signal to buy or sell.</p>`}
 function trSet(k,v){TR[k]=k==='sym'?String(v).trim().toUpperCase():(k==='tf'?v:Number(v)||TR[k]);go('tr')}
-pages.tr=async()=>{$('#main').innerHTML=`<h1>Trend check</h1><p class="mu">Is the trend up or down? Uses the EMA ${TR.a} / ${TR.b} cross.</p><div class="card">${TRC.map(x=>`<button class="chip ${x===TR.sym?'on':''}" onclick="trSet('sym','${x}')">${x==='PAXG'?'Gold (PAXG)':x}</button>`).join('')}<div class="fg"><label>Other coin<input id="tr_c" placeholder="Example: LINK" onkeydown="if(event.key==='Enter')trSet('sym',this.value)"></label><label>Chart time<select onchange="trSet('tf',this.value)">${Object.keys(TFM).map(x=>`<option ${x===TR.tf?'selected':''}>${x}</option>`).join('')}</select></label><label>Fast EMA<input type="number" value="${TR.a}" onchange="trSet('a',this.value)"></label><label>Slow EMA<input type="number" value="${TR.b}" onchange="trSet('b',this.value)"></label></div><button class="btn" onclick="trSet('sym',$('#tr_c').value||TR.sym)">Show</button><button class="btn o" onclick="trRun()">Refresh</button></div><div id="tr_out" class="card"><p class="mu">Loading prices…</p></div>`;await trRun();window.TRT=setInterval(trRun,30000)};
+pages.tr=async()=>{$('#main').innerHTML=`<h1>Trend check</h1><p class="mu">Is the trend up or down? Uses the EMA ${TR.a} / ${TR.b} cross.</p><div class="card">${TRG.map(g=>`<div class="mu" style="font-size:12px;font-weight:700;margin:6px 0 4px">${g[0]}</div><div>${g[1].map(x=>`<button class="chip ${x[0]===TR.sym?'on':''}" onclick="trSet('sym','${x[0]}')">${x[1]}</button>`).join('')}</div>`).join('')}<div class="fg"><label>Other pair<input id="tr_c" placeholder="Example: EURTRY or LINK" onkeydown="if(event.key==='Enter')trSet('sym',this.value)"></label><label>Chart time<select onchange="trSet('tf',this.value)">${Object.keys(TFM).map(x=>`<option ${x===TR.tf?'selected':''}>${x}</option>`).join('')}</select></label><label>Fast EMA<input type="number" value="${TR.a}" onchange="trSet('a',this.value)"></label><label>Slow EMA<input type="number" value="${TR.b}" onchange="trSet('b',this.value)"></label></div><button class="btn" onclick="trSet('sym',$('#tr_c').value||TR.sym)">Show</button><button class="btn o" onclick="trRun()">Refresh</button></div><div id="tr_out" class="card"><p class="mu">Loading prices…</p></div>`;await trRun();window.TRT=setInterval(trRun,30000)};
 
 
 // ================= SHEET VIEW (Google-Sheet style grid, same data as Journal) =================
@@ -489,21 +505,32 @@ async function shcSave(el){
  if(error){el.value=t[k]??'';return alert(error.message)}
  t[k]=v;el.classList.add('ok');setTimeout(()=>el.classList.remove('ok'),700);
  shcRefreshRow(id)}
-async function shcAddRow(){
- const T=SHD.T,last=T[T.length-1],sb0=last?Number(last.end_balance):0;
- const{data,error}=await sb.from('sheet_trades').insert({trade_date:today(),coin:last?.coin||'BTC',start_balance:sb0,end_balance:sb0,risk_amount:last?Number(last.risk_amount):1,strategy_id:last?.strategy_id||null}).select().single();
- if(error)return alert(error.message);
- go('sheet')}
+async function shcAddRow(btn){
+ if(btn){if(btn.dataset.busy)return;btn.dataset.busy=1;btn.textContent='Adding…'}
+ const done=()=>{if(btn){delete btn.dataset.busy;btn.textContent='+ Add row'}};
+ try{
+  const{T}=await shLoad(),last=T[T.length-1],bal=last?Number(last.end_balance):0,
+   rk=last&&Number(last.risk_amount)>0?Number(last.risk_amount):1;
+  const row={trade_date:today(),coin:(last&&last.coin)||'BTC',start_balance:bal,end_balance:bal,risk_amount:rk};
+  let r=await sb.from('sheet_trades').insert(row).select().single();
+  if(r.error){done();return alert('Row was not added: '+r.error.message+'\n\nIf this says "permission" or "policy", sign in as the admin account.')}
+  if(last&&last.strategy_id){await sb.from('sheet_trades').update({strategy_id:last.strategy_id}).eq('id',r.data.id)}
+  window.SHC_NEW=r.data.id;
+  await go('sheet');
+  const tr=document.querySelector(`tr[data-row="${r.data.id}"]`);
+  if(tr){tr.scrollIntoView({block:'center',behavior:'smooth'});tr.querySelectorAll('td').forEach(td=>td.style.background='#FFF8DC');setTimeout(()=>tr.querySelectorAll('td').forEach(td=>td.style.background=''),1800);const f=tr.querySelector('input[data-k="end_balance"]');if(f){f.focus();f.select()}}
+ }catch(e){done();alert('Row was not added: '+(e&&e.message||e))}
+}
 async function shcDel(id){if(!confirm('Delete this row? Totals will recalculate.'))return;const{error}=await sb.from('sheet_trades').delete().eq('id',id);error?alert(error.message):go('sheet')}
 
 pages.sheet=async()=>{
  const{T}=await shLoad(),SG=await qs('strategies','*',x=>x.order('name'));SHD.T=T;SHD.SG=SG;
  $('#main').innerHTML=`<h1>Sheet view</h1><p class="mu">Type straight into any cell. Result, R and Win/Loss calculate by themselves. This is the same data as the Journal tab, so entries show in both places.</p>
  <div class="kp" id="shc_tot"></div>
- <div class="np" style="margin-bottom:10px"><button class="btn" onclick="shcAddRow()">+ Add row</button><span class="mu">New row copies the last end balance as its start balance.</span></div>
+ <div class="np" style="margin-bottom:10px"><button class="btn" onclick="shcAddRow(this)">+ Add row</button><span class="mu">New row copies the last end balance as its start balance.</span></div>
  <div class="card ov shc"><table class="shg"><thead><tr><th class="rn">#</th>${SHC.map(c=>`<th style="min-width:${c.w}px">${c.l}</th>`).join('')}<th class="np"></th></tr></thead><tbody>
  ${T.map((t,i)=>`<tr data-row="${t.id}"><td class="rn">${i+1}</td>${SHC.map(c=>shcCell(t,c)).join('')}<td class="np"><button class="neg" title="Delete row" onclick="shcDel('${t.id}')">✕</button></td></tr>`).join('')||`<tr><td class="mu" colspan="${SHC.length+2}">No rows yet. Tap Add row.</td></tr>`}
- </tbody></table></div>`;
+ </tbody></table></div><div class="np" style="margin-top:10px"><button class="btn" onclick="shcAddRow(this)">+ Add row</button></div>`;
  shcTotals()}
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
